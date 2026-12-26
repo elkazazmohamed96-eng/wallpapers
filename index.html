@@ -458,15 +458,28 @@ window.LOGO_COLOR = "data:image/webp;base64,UklGRh5FAABXRUJQVlA4WAoAAAAQAAAAZwEA
     $('ayah').textContent=v?v.t:''; $('ayahSrc').textContent=v?v.s:'';
     $('dhikr').textContent=d?d.t:''; $('dhikrSrc').textContent=d?d.src:'';
     $('salat').textContent=s?s.t:''; $('salatSrc').textContent=s?s.src:'';
-    var now=new Date(), hh=now.getHours(), h12=hh%12; if(h12===0) h12=12;
-    $('hourNow').textContent=ar(h12)+':'+ar(('0'+now.getMinutes()).slice(-2))+(hh<12?' ص':' م');
+    var now=new Date();
+    var timeTxt;
+    try{
+      timeTxt=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(now);
+    }catch(e){
+      var hh=now.getHours(), h12=hh%12; if(h12===0) h12=12;
+      timeTxt=ar(h12)+':'+ar(('0'+now.getMinutes()).slice(-2))+' '+(hh<12?'ص':'م');
+    }
+    $('hourNow').textContent=timeTxt;
     shownHour=k;
     if(window.__notifyOn && !document.hidden) fireNotification(v,d,s);
   }
   function tick(){
     var now=Date.now(), next=Math.ceil(now/3600000)*3600000, left=Math.max(0,next-now);
     var m=Math.floor(left/60000), sec=Math.floor((left%60000)/1000);
-    $('countdown').textContent='باقي '+ar(m)+':'+ar(('0'+sec).slice(-2))+' على الآية الجديدة';
+    var phrase;
+    if(m===0) phrase=ar(sec)+' ثانية';
+    else if(m===1) phrase='دقيقة و'+ar(sec)+' ثانية';
+    else if(m===2) phrase='دقيقتين و'+ar(sec)+' ثانية';
+    else if(m<=10) phrase=ar(m)+' دقايق و'+ar(sec)+' ثانية';
+    else phrase=ar(m)+' دقيقة و'+ar(sec)+' ثانية';
+    $('countdown').textContent='باقي '+phrase+' على الآية الجديدة';
     if(hourIndex()!==shownHour) paintHour();
   }
 
